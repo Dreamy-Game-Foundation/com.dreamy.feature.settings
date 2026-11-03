@@ -5,7 +5,7 @@ using Dreamy.Audio;
 
 namespace Dreamy.Settings
 {
-    public sealed class SettingsModel : ISettingsService
+    public sealed class SettingsModel : ISettingsService, ISettingsLanguageService
     {
         private readonly IAudioService audioService;
         private readonly ISettingsPlatformGateway platformGateway;
@@ -13,17 +13,42 @@ namespace Dreamy.Settings
         private readonly ISettingsHapticsGateway hapticsGateway;
         private readonly ISettingsReviewGateway reviewGateway;
         private bool reviewInProgress;
+        private readonly ISettingsLanguageGateway languageGateway;
+        private bool languageBusy;
+        private string languageError;
+        private event Action languageChanged;
+        public event Action LanguageChanged
+        {
+            add { languageChanged += value; if (languageGateway != null) languageGateway.LanguageChanged += value; }
+            remove { languageChanged -= value; if (languageGateway != null) languageGateway.LanguageChanged -= value; }
+        }
+        public SettingsLanguageState GetLanguageState() => new(languageGateway?.Options,
+            languageGateway?.CurrentCode, languageBusy, languageError);
+        public async UniTask SetLanguageAsync(string code, CancellationToken token = default)
+        {
+            if (languageGateway == null || languageBusy) return;
+            languageBusy = true; languageError = null; languageChanged?.Invoke();
+            try
+            {
+                if (!await languageGateway.SetLanguageAsync(code, token)) languageError = "settings.language_unavailable";
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception) { languageError = "settings.language_failed"; }
+            finally { languageBusy = false; languageChanged?.Invoke(); }
+        }
 
         public SettingsModel(
             IAudioService audioService,
             ISettingsPlatformGateway platformGateway = null,
             ISettingsHapticsGateway hapticsGateway = null,
-            ISettingsReviewGateway reviewGateway = null)
+            ISettingsReviewGateway reviewGateway = null,
+            ISettingsLanguageGateway languageGateway = null)
         {
             this.audioService = audioService ?? throw new ArgumentNullException(nameof(audioService));
             this.platformGateway = platformGateway;
             this.hapticsGateway = hapticsGateway ?? platformGateway as ISettingsHapticsGateway;
             this.reviewGateway = reviewGateway ?? platformGateway as ISettingsReviewGateway;
+            this.languageGateway = languageGateway;
         }
 
         public SettingsViewState GetState() => new(

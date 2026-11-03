@@ -1,5 +1,7 @@
 # Dreamy Settings
 
+Author: **Dreamy Game Studio**. Source version: **0.3.0** (prepared locally; no v0.3.0 tag/publish yet). See [CHANGELOG](CHANGELOG.md).
+
 Runtime services and presenters for Music/SFX volume, haptic preferences, and host-owned consent, purchase restore, and Rate Us actions. Runtime has no UnityEngine/UnityEditor references. The optional Settings Feature sample provides MVP views, presenter factories, and explicit host adapters. It contains no per-feature demo, launcher, or controller classes.
 
 ## Installation
@@ -84,3 +86,27 @@ Dependency trực tiếp theo package.json:
 - `com.dreamy.ui` (0.2.0)
 - `com.cysharp.unitask` (2.5.10)
 
+
+## Optional language selection
+
+The Settings Feature sample includes a TMP language selector. Settings Runtime defines ISettingsLanguageGateway / ISettingsLanguageService / ISettingsLanguageView and does not depend on a Localization package.
+
+Initialize the host localization service first, then inject an ISettingsLanguageGateway through SettingsInstaller.Install(..., languageGateway: gateway), SettingsModel(..., languageGateway: gateway), or SettingsFeatureInstaller.Install(..., language: gateway). With the parameterless installer, register the optional gateway before installation. The host owns/disposes the gateway.
+
+Without a gateway or available options, the actual Settings view hides the dropdown, language label and error, clears stale options and keeps audio/platform settings available. A legacy custom ISettingsService without the optional language capability also renders the selector unavailable. It does not initialize Localization implicitly.
+
+The Settings Feature sample asmdef also references Dreamy.Economy.Runtime for its existing optional review-wallet adapter. Supply that package alongside Core/Audio/UI/Feature/UniTask before importing the sample; these sample references are distinct from Settings Runtime dependencies.
+
+For Dreamy Localization 0.2.0, import that package's **Settings Integration** sample separately. It supplies LocalizationSettingsLanguageGateway and the Dreamy → Localization → Settings Integration authoring tool for the game's Settings prefab/table/font. This optional sample requires both packages; omit it when using Settings alone.
+
+Production SettingsPanel keeps its normal PanelManager navigation. Independent test scenes use the supplied StandaloneSettingsView and direct SettingsPresenter Show/Dispose, without a PanelManager.
+
+Language icons are game-owned presentation data in the Settings Feature sample. Create **Dreamy → Settings → Language Icons**, map canonical locale codes to Sprites, and assign it to the view. The optional Localization Settings Integration tool can wire caption/item images and spacing. Null catalogs or unmapped locales retain text options; no-gateway visibility handling remains unchanged.
+
+## Editable samples and package updates
+
+Keep Runtime code, Editor code, asmdefs and package.json under package ownership for long-term updates. Fix those through reviewed package changes rather than editing the UPM cache.
+
+Import **Settings Feature** into Assets, then move the whole folder with its .meta into a game-owned UI location. That copy is intended for production: customize prefab layout, font, toggles, buttons, platform adapters and integration code. An imported old version folder (for example 0.2.0) stays at its existing path; changing the package version does not migrate or overwrite that game-owned copy.
+
+When upgrading, compare new Samples~ sources against the customized copy and merge selected changes. Do not keep duplicate sample scripts/asmdefs or reimport over customized assets. Existing imported views need the new language fields/visibility handling if adopting this capability. Keep serialized field names and GUIDs when porting changes.
