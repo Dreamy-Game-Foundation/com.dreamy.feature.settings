@@ -1,5 +1,23 @@
 # Dreamy Settings
 
+<!-- DREAMY-QUICKSTART:START -->
+## Dùng nhanh
+
+Bản đồ API đọc từ source; xem signature tại file được dẫn trước khi gọi. Các thao tác dưới đây không thay thế hướng dẫn tích hợp hoặc bằng chứng runtime.
+
+- [`SettingsInstaller.Install`](Runtime/Installation/SettingsInstaller.cs)
+- [`SettingsModel.GetLanguageState`](Runtime/Domain/SettingsModel.cs)
+- [`SettingsModel.SetLanguageAsync`](Runtime/Domain/SettingsModel.cs)
+- [`SettingsModel.GetState`](Runtime/Domain/SettingsModel.cs)
+- [`SettingsModel.SetMusicVolume`](Runtime/Domain/SettingsModel.cs)
+
+**Asmdef:** `Dreamy.Settings.Runtime`.
+
+**Dependency:** `com.dreamy.core` ≥ 1.1.2, `com.dreamy.audio` ≥ 0.1.0, `com.cysharp.unitask` ≥ 2.5.10, `com.dreamy.feature` ≥ 0.1.0, `com.dreamy.ui` ≥ 0.2.0, `com.dreamy.feature.economy` ≥ 0.8.1.
+
+Cài dependency trước khi import sample. Khởi tạo tại composition root, truyền dependency xuống consumer; owner giải phóng subscription/tác vụ/handle khi kết thúc. Đọc README đầy đủ để chọn integration/sample đúng owner.
+<!-- DREAMY-QUICKSTART:END -->
+
 Author: **Dreamy Game Studio**. Source version: **0.3.0** (prepared locally; no v0.3.0 tag/publish yet). See [CHANGELOG](CHANGELOG.md).
 
 Runtime services and presenters for Music/SFX volume, haptic preferences, and host-owned consent, purchase restore, and Rate Us actions. Runtime has no UnityEngine/UnityEditor references. The optional Settings Feature sample provides MVP views, presenter factories, and explicit host adapters. It contains no per-feature demo, launcher, or controller classes.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — AI-ready integration
+
+- Declare `com.dreamy.feature.economy` for self-contained runtime/sample integration.
+
 ## [Unreleased]
 
 ## [0.3.0] - 2026-11-03
